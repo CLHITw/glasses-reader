@@ -65,5 +65,5 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     // Rokid CXR-M SDK, phone side. Only in the "rokid" flavor.
-    "rokidImplementation"("com.rokid.cxr:client-m:${providers.gradleProperty("cxrVersion").getOrElse("1.0.4")}")
+    "rokidImplementation"("com.rokid.cxr:client-m:${providers.gradleProperty("cxrVersion").getOrElse("1.2.2")}")
 }

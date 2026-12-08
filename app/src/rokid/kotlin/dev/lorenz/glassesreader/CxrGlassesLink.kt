@@ -213,8 +213,9 @@ class CxrGlassesLink(
     }
 
     override suspend fun screenOff() {
-        // Ends the AI answer card; the glasses then return to their idle screen and dim on their own.
-        api.notifyTtsAudioFinished()
+        // Close the AI answer card, then switch the lens off.
+        runCatching { api.notifyTtsAudioFinished() }
+        api.notifyGlassScreenOff()
     }
 
     fun release() {

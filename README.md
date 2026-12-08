@@ -54,4 +54,4 @@ Every push to `main` builds both APKs and attaches them to the **latest** releas
 CORE_ONLY=1 ./gradlew :core:test       # core only, no Android SDK needed
 ```
 
-The CXR-M version can be changed with `-PcxrVersion=…` (default 1.0.4).
+The CXR-M version can be changed with `-PcxrVersion=…` (default 1.2.2; the code also compiles against 1.0.4).
