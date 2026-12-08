@@ -77,6 +77,11 @@ class CxrGlassesLink(
             api.setAiEventListener(aiListener)
         }
 
+        // Added in CXR-M 1.2.x: the glasses are connected, but to another phone/app as the active one.
+        override fun onInActiveConnected(p0: String?, p1: String?) {
+            GlassesRuntime.log("眼镜已连接但不是活动设备（$p0 / $p1），请在眼镜或 Rokid App 里切换到本机")
+        }
+
         override fun onDisconnected() {
             _connection.value = LinkState.DISCONNECTED
             GlassesRuntime.log("眼镜已断开")
