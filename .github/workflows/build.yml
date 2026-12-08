@@ -53,14 +53,12 @@ jobs:
       - name: Build phone APK (test mode only)
         run: ./gradlew :app:assemblePhoneDebug --console=plain
       - name: Build rokid APK (test mode + Rokid Glasses)
-        id: rokid
-        continue-on-error: true
         run: ./gradlew :app:assembleRokidDebug --console=plain
       - name: Collect APKs
         run: |
           mkdir -p out
           cp app/build/outputs/apk/phone/debug/*.apk out/glasses-reader-phone.apk
-          cp app/build/outputs/apk/rokid/debug/*.apk out/glasses-reader-rokid.apk 2>/dev/null || echo "rokid APK not built"
+          cp app/build/outputs/apk/rokid/debug/*.apk out/glasses-reader-rokid.apk
           ls -la out
       - uses: actions/upload-artifact@v4
         with:
