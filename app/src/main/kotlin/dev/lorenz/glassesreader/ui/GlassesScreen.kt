@@ -56,7 +56,7 @@ fun GlassesScreen(settings: Settings) {
             else GlassesRuntime.log("缺少蓝牙/通知权限，无法连接眼镜")
         }
 
-        Text("长按镜腿按键：拍照并问 Claude；短按：翻页。手机锁屏后也会继续运行。", style = MaterialTheme.typography.bodySmall)
+        Text("长按镜腿按键：拍照并问 Claude；短按：翻页；双击：熄屏。手机锁屏后也会继续运行。", style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (session == null) {
                 Button(onClick = {

@@ -103,7 +103,7 @@ fun SettingsScreen(settings: Settings, onSaved: () -> Unit) {
             NumberField("每页行数", lines, Modifier.weight(1f)) { lines = it; saved = false }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            NumberField("自动熄屏（秒，0=不熄）", timeout, Modifier.weight(1f)) { timeout = it; saved = false }
+            NumberField("自动熄屏（秒，0=只用双击熄屏）", timeout, Modifier.weight(1f)) { timeout = it; saved = false }
             NumberField("长按判定（毫秒）", longPress, Modifier.weight(1f)) { longPress = it; saved = false }
         }
 

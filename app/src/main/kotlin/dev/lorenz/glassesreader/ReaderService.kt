@@ -93,7 +93,7 @@ class ReaderService : LifecycleService() {
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(android.R.drawable.ic_menu_view)
             .setContentTitle("眼镜阅读助手运行中")
-            .setContentText("长按镜腿拍照提问，短按翻页")
+            .setContentText("长按拍照提问，短按翻页，双击熄屏")
             .setContentIntent(open)
             .addAction(0, "停止", stop)
             .setOngoing(true)

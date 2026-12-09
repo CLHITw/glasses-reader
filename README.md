@@ -6,7 +6,7 @@ short answer from **Claude** appears on the lens.
 ```
 temple key (long press) ──► glasses camera ──► phone app ──► Claude API (photo + prompt)
                                                    │
-lens  ◄── answer, split into pages ◄───────────────┘   short press = next page, ~10 s = screen off
+lens  ◄── answer, split into pages ◄───────────────┘   short press = next page, double press or 30 s = screen off
 ```
 
 The phone does all the work (Bluetooth link, Claude call, pagination) through Rokid's phone-side

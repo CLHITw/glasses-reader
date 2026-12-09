@@ -63,7 +63,7 @@ fun TestScreen(vm: ReaderViewModel) {
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
-            "用手机代替眼镜：摄像头拍书页，下面的黑框模拟镜片。长按 = 拍新照提问，短按 = 翻页（最后一页再按会拍新照）。",
+            "用手机代替眼镜：摄像头拍书页，下面的黑框模拟镜片。长按 = 拍新照提问；短按 = 翻页（最后一页再按会拍新照）；快速点两下短按 = 熄屏，熄屏后再按一下 = 亮屏。",
             style = MaterialTheme.typography.bodySmall,
         )
         Box(Modifier.fillMaxWidth().height(260.dp), contentAlignment = Alignment.Center) {
@@ -72,7 +72,7 @@ fun TestScreen(vm: ReaderViewModel) {
         LensPanel(lens)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             Button(onClick = { vm.phoneLink.press(KeyPress.LONG) }, modifier = Modifier.weight(1f)) { Text("长按：拍照提问") }
-            OutlinedButton(onClick = { vm.phoneLink.press(KeyPress.SHORT) }, modifier = Modifier.weight(1f)) { Text("短按：翻页") }
+            OutlinedButton(onClick = { vm.phoneLink.press(KeyPress.SHORT) }, modifier = Modifier.weight(1f)) { Text("短按：翻页 · 双击：熄屏") }
         }
         OutlinedButton(
             onClick = { pickImage.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },

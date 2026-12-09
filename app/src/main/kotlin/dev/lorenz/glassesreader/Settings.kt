@@ -48,7 +48,7 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putInt("lines", v.coerceIn(1, 12)).apply()
 
     var screenTimeoutSec: Int
-        get() = prefs.getInt("timeout_sec", 10)
+        get() = prefs.getInt("timeout_sec", 30)
         set(v) = prefs.edit().putInt("timeout_sec", v.coerceIn(0, 120)).apply()
 
     /** A press held at least this long counts as a long press. */
