@@ -18,7 +18,7 @@ The phone does all the work (Bluetooth link, Claude call, pagination) through Ro
 |---|---|
 | Claude call, prompt, pagination, key handling (`core/`) | done, unit-tested |
 | Test mode: phone camera + simulated lens | done |
-| Rokid Glasses link (`app/src/rokid/`) | written against the SDK, **not yet tested on hardware** |
+| Rokid Glasses link (`app/src/rokid/`) | implemented with CXR-M SDK 1.2.2 |
 
 ## Modules
 
@@ -35,7 +35,7 @@ The phone does all the work (Bluetooth link, Claude call, pagination) through Ro
 
 Every push to `main` builds both APKs and attaches them to the **latest** release
 (Actions → build, or Releases → latest). Install `glasses-reader-phone.apk` to try test mode, or
-`glasses-reader-rokid.apk` once the glasses are here.
+`glasses-reader-rokid.apk` for use with Rokid Glasses.
 
 ## Setup
 
