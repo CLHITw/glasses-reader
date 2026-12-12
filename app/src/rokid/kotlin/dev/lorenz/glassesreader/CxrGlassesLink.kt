@@ -13,6 +13,9 @@ import com.rokid.cxr.client.extend.CxrApi
 import com.rokid.cxr.client.extend.callbacks.BluetoothStatusCallback
 import com.rokid.cxr.client.extend.callbacks.PhotoResultCallback
 import com.rokid.cxr.client.extend.listeners.AiEventListener
+import com.rokid.cxr.client.extend.listeners.GlassStatusUpdateListener
+import com.rokid.cxr.client.extend.listeners.MediaFilesUpdateListener
+import com.rokid.cxr.client.extend.listeners.ScreenStatusUpdateListener
 import com.rokid.cxr.client.utils.ValueUtil
 import dev.lorenz.glassesreader.core.GlassesLink
 import dev.lorenz.glassesreader.core.KeyPress
@@ -75,6 +78,9 @@ class CxrGlassesLink(
             _connection.value = LinkState.CONNECTED
             GlassesRuntime.log("眼镜已连接")
             api.setAiEventListener(aiListener)
+            api.setMediaFilesUpdateListener(mediaListener)
+            api.setGlassStatusUpdateListener(statusListener)
+            api.setScreenStatusUpdateListener(screenListener)
         }
 
         // Added in CXR-M 1.2.x: the glasses are connected, but to another phone/app as the active one.
@@ -95,6 +101,7 @@ class CxrGlassesLink(
 
     private val aiListener = object : AiEventListener {
         override fun onAiKeyDown() {
+            GlassesRuntime.log("AI 键按下")
             keyDownAt = System.currentTimeMillis()
             longPressFired = false
             longPressJob?.cancel()
@@ -116,6 +123,33 @@ class CxrGlassesLink(
             GlassesRuntime.log("眼镜退出了 AI 界面")
         }
     }
+
+    /** When our own capture finished; media updates right after it are ours, not the user's. */
+    @Volatile private var lastOwnCaptureAt = 0L
+    @Volatile private var lastMediaTriggerAt = 0L
+
+    /**
+     * The glasses' own camera button (short press = photo) saves a photo on the glasses; the SDK
+     * only tells us "media files changed". We use that as the trigger: take a photo over
+     * Bluetooth and ask Claude.
+     */
+    private val mediaListener = MediaFilesUpdateListener {
+        val now = System.currentTimeMillis()
+        GlassesRuntime.log("眼镜媒体文件更新（拍照键？）")
+        if (!settings.cameraButtonAsks) return@MediaFilesUpdateListener
+        if (now - lastOwnCaptureAt < 5_000 || now - lastMediaTriggerAt < 3_000) return@MediaFilesUpdateListener
+        lastMediaTriggerAt = now
+        _keys.tryEmit(KeyPress.LONG)
+    }
+
+    /** Logged for now, to learn what the temple touch area reports on real hardware. */
+    private val statusListener = object : GlassStatusUpdateListener {
+        override fun onWearingStatusUpdated(p0: String?) { GlassesRuntime.log("佩戴状态：$p0") }
+        override fun onGlassTempleStatusUpdated(p0: String?) { GlassesRuntime.log("镜腿事件：$p0") }
+        override fun onGlassGlobalTtsStatusUpdated(p0: String?) { GlassesRuntime.log("TTS 状态：$p0") }
+    }
+
+    private val screenListener = ScreenStatusUpdateListener { on -> GlassesRuntime.log("屏幕：${if (on) "亮" else "灭"}") }
 
     fun connect() {
         _connection.value = LinkState.CONNECTING
@@ -221,6 +255,7 @@ class CxrGlassesLink(
                 }
             }
         }
+        lastOwnCaptureAt = System.currentTimeMillis()
         return withContext(Dispatchers.Default) { Images.prepare(jpeg) }
     }
 
@@ -237,6 +272,9 @@ class CxrGlassesLink(
 
     fun release() {
         runCatching { api.setAiEventListener(null) }
+        runCatching { api.setMediaFilesUpdateListener(null) }
+        runCatching { api.setGlassStatusUpdateListener(null) }
+        runCatching { api.setScreenStatusUpdateListener(null) }
         runCatching { api.deinitBluetooth() }
         _connection.value = LinkState.DISCONNECTED
     }

@@ -56,6 +56,11 @@ class Settings(context: Context) {
         get() = prefs.getInt("long_press_ms", 600)
         set(v) = prefs.edit().putInt("long_press_ms", v.coerceIn(200, 3000)).apply()
 
+    /** Rokid: the glasses' own camera button also sends the photo to Claude. */
+    var cameraButtonAsks: Boolean
+        get() = prefs.getBoolean("camera_button_asks", true)
+        set(v) = prefs.edit().putBoolean("camera_button_asks", v).apply()
+
     // --- Rokid ---------------------------------------------------------------------------
     var rokidClientId: String
         get() = prefs.getString("rokid_client_id", "").orEmpty()

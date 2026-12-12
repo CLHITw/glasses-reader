@@ -17,6 +17,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -47,6 +48,7 @@ fun SettingsScreen(settings: Settings, onSaved: () -> Unit) {
     var timeout by remember { mutableStateOf(settings.screenTimeoutSec.toString()) }
     var longPress by remember { mutableStateOf(settings.longPressMs.toString()) }
     var secret by remember { mutableStateOf(settings.rokidClientSecret) }
+    var cameraAsks by remember { mutableStateOf(settings.cameraButtonAsks) }
     var clientId by remember { mutableStateOf(settings.rokidClientId) }
     var accessKey by remember { mutableStateOf(settings.rokidAccessKey) }
     var authStatus by remember { mutableStateOf(if (settings.rokidAuthFile.exists()) "已导入" else "未导入") }
@@ -112,6 +114,10 @@ fun SettingsScreen(settings: Settings, onSaved: () -> Unit) {
         if (GlassesSupport.available) {
             HorizontalDivider()
             Text("Rokid 开发者凭据", style = MaterialTheme.typography.titleMedium)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Switch(checked = cameraAsks, onCheckedChange = { cameraAsks = it; saved = false })
+                Text("  按眼镜拍照键时自动问 Claude")
+            }
             Text("Rokid 账户中心 → 凭证信息 → 客户端密钥 → 普通厂商获取密钥，把三项复制过来。认证文件可选（目前只发给企业）。", style = MaterialTheme.typography.bodySmall)
             OutlinedTextField(
                 value = clientId, onValueChange = { clientId = it; saved = false },
@@ -145,6 +151,7 @@ fun SettingsScreen(settings: Settings, onSaved: () -> Unit) {
             longPress.toIntOrNull()?.let { settings.longPressMs = it }
             settings.rokidClientSecret = secret
             settings.rokidClientId = clientId
+            settings.cameraButtonAsks = cameraAsks
             settings.rokidAccessKey = accessKey
             saved = true
             onSaved()
