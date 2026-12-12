@@ -41,7 +41,7 @@ jobs:
             curl -sfL -o sdk.aar "$BASE/$V/client-m-$V.aar" || { echo "no aar for $V"; cd ..; continue; }
             unzip -qo sdk.aar classes.jar
             unzip -l classes.jar | grep -E '\.class$' | grep -v '\$' | awk '{print $4}' | grep -i -E 'cxrapi|callback|listener|valueutil' | head -80
-            for C in $(unzip -l classes.jar | awk '{print $4}' | grep -E '\.class$' | grep -i -E '/CxrApi\.class|AiEventListener|BluetoothStatusCallback|PhotoResultCallback|CustomViewListener' | sed 's/\.class$//; s#/#.#g'); do
+            for C in $(unzip -l classes.jar | awk '{print $4}' | grep -E '\.class$' | grep -i -E '/CxrApi\.class|/listeners/|/callbacks/' | sed 's/\.class$//; s#/#.#g'); do
               javap -cp classes.jar "$C"
             done
             javap -cp classes.jar 'com.rokid.cxr.client.utils.ValueUtil$CxrStatus' || true
