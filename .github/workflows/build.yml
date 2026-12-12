@@ -27,6 +27,12 @@ jobs:
     steps:
       - name: Dump CXR-M SDK signatures
         run: |
+          echo "================ artifacts in com.rokid.cxr ================"
+          curl -sfL "https://maven.rokid.com/service/rest/v1/search?repository=maven-public&group=com.rokid.cxr" \
+            | grep -o '"name" : "[^"]*"\|"version" : "[^"]*"' | paste - - | sort -u | head -80 || echo "search API not available"
+          for A in client-l client-global cxr-global client-s; do
+            echo "--- $A: $(curl -s -o /dev/null -w '%{http_code}' https://maven.rokid.com/repository/maven-public/com/rokid/cxr/$A/maven-metadata.xml)"
+          done
           BASE=https://maven.rokid.com/repository/maven-public/com/rokid/cxr/client-m
           curl -sfL $BASE/maven-metadata.xml | tee meta.xml || true
           for V in 1.0.4 $(grep -o '<release>[^<]*' meta.xml | sed 's/<release>//'); do

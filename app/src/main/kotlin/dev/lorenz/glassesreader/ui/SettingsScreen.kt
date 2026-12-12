@@ -47,6 +47,8 @@ fun SettingsScreen(settings: Settings, onSaved: () -> Unit) {
     var timeout by remember { mutableStateOf(settings.screenTimeoutSec.toString()) }
     var longPress by remember { mutableStateOf(settings.longPressMs.toString()) }
     var secret by remember { mutableStateOf(settings.rokidClientSecret) }
+    var clientId by remember { mutableStateOf(settings.rokidClientId) }
+    var accessKey by remember { mutableStateOf(settings.rokidAccessKey) }
     var authStatus by remember { mutableStateOf(if (settings.rokidAuthFile.exists()) "已导入" else "未导入") }
     var saved by remember { mutableStateOf(false) }
 
@@ -110,14 +112,23 @@ fun SettingsScreen(settings: Settings, onSaved: () -> Unit) {
         if (GlassesSupport.available) {
             HorizontalDivider()
             Text("Rokid 开发者凭据", style = MaterialTheme.typography.titleMedium)
-            Text("在 ar.rokid.com 开发者平台实名认证后获取；认证文件要先绑定眼镜 SN 再下载。", style = MaterialTheme.typography.bodySmall)
+            Text("Rokid 账户中心 → 凭证信息 → 客户端密钥 → 普通厂商获取密钥，把三项复制过来。认证文件可选（目前只发给企业）。", style = MaterialTheme.typography.bodySmall)
+            OutlinedTextField(
+                value = clientId, onValueChange = { clientId = it; saved = false },
+                label = { Text("Client ID") }, singleLine = true, modifier = Modifier.fillMaxWidth(),
+            )
             OutlinedTextField(
                 value = secret, onValueChange = { secret = it; saved = false },
-                label = { Text("client secret") }, visualTransformation = PasswordVisualTransformation(),
+                label = { Text("Client Secret") }, visualTransformation = PasswordVisualTransformation(),
+                singleLine = true, modifier = Modifier.fillMaxWidth(),
+            )
+            OutlinedTextField(
+                value = accessKey, onValueChange = { accessKey = it; saved = false },
+                label = { Text("Accesskey") }, visualTransformation = PasswordVisualTransformation(),
                 singleLine = true, modifier = Modifier.fillMaxWidth(),
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { pickAuth.launch(arrayOf("*/*")) }) { Text("导入设备认证文件 (.lc)") }
+                OutlinedButton(onClick = { pickAuth.launch(arrayOf("*/*")) }) { Text("导入认证文件 (.lc，可选)") }
                 Text(authStatus)
             }
         }
@@ -133,6 +144,8 @@ fun SettingsScreen(settings: Settings, onSaved: () -> Unit) {
             timeout.toIntOrNull()?.let { settings.screenTimeoutSec = it }
             longPress.toIntOrNull()?.let { settings.longPressMs = it }
             settings.rokidClientSecret = secret
+            settings.rokidClientId = clientId
+            settings.rokidAccessKey = accessKey
             saved = true
             onSaved()
         }, modifier = Modifier.fillMaxWidth()) { Text(if (saved) "已保存" else "保存") }

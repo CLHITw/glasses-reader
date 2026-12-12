@@ -57,6 +57,14 @@ class Settings(context: Context) {
         set(v) = prefs.edit().putInt("long_press_ms", v.coerceIn(200, 3000)).apply()
 
     // --- Rokid ---------------------------------------------------------------------------
+    var rokidClientId: String
+        get() = prefs.getString("rokid_client_id", "").orEmpty()
+        set(v) = prefs.edit().putString("rokid_client_id", v.trim()).apply()
+
+    var rokidAccessKey: String
+        get() = prefs.getString("rokid_access_key", "").orEmpty()
+        set(v) = prefs.edit().putString("rokid_access_key", v.trim()).apply()
+
     var rokidClientSecret: String
         get() = prefs.getString("rokid_client_secret", "").orEmpty()
         set(v) = prefs.edit().putString("rokid_client_secret", v.trim()).apply()
@@ -69,7 +77,7 @@ class Settings(context: Context) {
         get() = prefs.getString("rokid_mac", "").orEmpty()
         set(v) = prefs.edit().putString("rokid_mac", v).apply()
 
-    /** The device authentication file (.lc) downloaded from the Rokid developer platform. */
+    /** Optional device authentication file (.lc); Rokid only issues it to enterprise partners. */
     val rokidAuthFile: File get() = File(app.filesDir, "rokid_auth.lc")
 
     fun clearPairing() {

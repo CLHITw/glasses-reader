@@ -127,26 +127,34 @@ class CxrGlassesLink(
     }
 
     private fun connectSaved() {
+        val secret = settings.rokidClientSecret
+        if (secret.isBlank()) {
+            GlassesRuntime.log("缺少 Rokid Client Secret（设置里填写）")
+            _connection.value = LinkState.DISCONNECTED
+            return
+        }
+        if (settings.rokidClientId.isNotBlank()) api.updateRokidAccount(settings.rokidClientId)
         val auth = settings.rokidAuthFile
-        if (!auth.exists()) {
-            GlassesRuntime.log("缺少 Rokid 设备认证文件（设置里导入 .lc 文件）")
-            _connection.value = LinkState.DISCONNECTED
-            return
+        if (auth.exists()) {
+            // Mode A: device authentication file (.lc) bound to this glasses' SN.
+            GlassesRuntime.log("连接 ${settings.rokidMac}（认证文件模式）…")
+            api.connectBluetooth(context, settings.rokidSocketUuid, settings.rokidMac, bluetoothCallback, auth.readBytes(), secret)
+        } else {
+            // Mode B: no .lc file (Rokid only issues those to enterprise partners). Parameter use
+            // taken from the open-source rokid-page-reader, which reports it working on hardware:
+            // socket UUID = hyphenated client secret, key bytes = secret without hyphens, last
+            // argument = access key.
+            if (settings.rokidAccessKey.isBlank()) {
+                GlassesRuntime.log("缺少 Rokid Accesskey（设置里填写）")
+                _connection.value = LinkState.DISCONNECTED
+                return
+            }
+            GlassesRuntime.log("连接 ${settings.rokidMac}（密钥模式）…")
+            api.connectBluetooth(
+                context, secret, settings.rokidMac, bluetoothCallback,
+                secret.replace("-", "").toByteArray(), settings.rokidAccessKey,
+            )
         }
-        if (settings.rokidClientSecret.isBlank()) {
-            GlassesRuntime.log("缺少 Rokid client secret（设置里填写）")
-            _connection.value = LinkState.DISCONNECTED
-            return
-        }
-        GlassesRuntime.log("连接 ${settings.rokidMac} …")
-        api.connectBluetooth(
-            context,
-            settings.rokidSocketUuid,
-            settings.rokidMac,
-            bluetoothCallback,
-            auth.readBytes(),
-            settings.rokidClientSecret,
-        )
     }
 
     private fun scanAndPair() {
@@ -157,6 +165,10 @@ class CxrGlassesLink(
             _connection.value = LinkState.DISCONNECTED
             return
         }
+        // Glasses already paired in the phone's Bluetooth settings: use that device directly.
+        adapter.bondedDevices
+            ?.firstOrNull { (it.name ?: "").contains("rokid", ignoreCase = true) }
+            ?.let { pair(it); return }
         GlassesRuntime.log("扫描眼镜中（请让眼镜进入配对模式）…")
         val filter = ScanFilter.Builder().setServiceUuid(ParcelUuid.fromString(GLASSES_SERVICE_UUID)).build()
         val scanSettings = ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build()
